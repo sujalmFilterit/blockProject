@@ -62,31 +62,26 @@ jspm_packages/
 .cache
 .parcel-cache
 
-# next.js build output
+# Next.js build output
 .next
 
-# nuxt.js build output
+# Nuxt.js build / generate output
 .nuxt
+dist
 
-# vuepress build output
-.vuepress/dist
+# Gatsby files
+.cache/
+public
 
-# Serverless directories
-.serverless/
+# Storybook build outputs
+.out
+.storybook-out
 
-# FuseBox cache
-.fusebox/
+# Temporary folders
+tmp/
+temp/
 
-# DynamoDB Local files
-.dynamodb/
-
-# TernJS port file
-.tern-port
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# IDE files
+# Editor directories and files
 .vscode/
 .idea/
 *.swp
@@ -108,12 +103,67 @@ artifacts/
 typechain/
 typechain-types/
 
-# IPFS
-.ipfs/
+# Hardhat network files
+.openzeppelin/
 
-# Docker
-.dockerignore
+# Solidity files
+*.sol.bak
+
+# Test files
+test-results/
+coverage/
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+*.pfx
+localhost.pfx
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+*.old
 
 # Temporary files
-tmp/
-temp/
+*.tmp
+*.temp
+
+# IDE files
+*.sublime-project
+*.sublime-workspace
+
+# Local development files
+.env.development
+.env.production
+
+# Docker files
+.dockerignore
+
+# Package lock files (keep package-lock.json but ignore others)
+yarn.lock
+pnpm-lock.yaml
+
+# Build directories
+packages/*/dist/
+packages/*/build/
+packages/*/out/
+
+# Generated files
+packages/*/generated/
+packages/*/coverage/
+
+# Test files
+packages/*/test-results/
+packages/*/coverage/
+
+# Local configuration
+packages/*/.env.local
+packages/*/.env.development.local
+packages/*/.env.test.local
+packages/*/.env.production.local

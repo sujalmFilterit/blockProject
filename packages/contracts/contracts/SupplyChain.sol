@@ -18,6 +18,7 @@ contract SupplyChain is AccessControl, ReentrancyGuard {
     bytes32 public constant TRANSPORTER_ROLE = keccak256("TRANSPORTER_ROLE");
     bytes32 public constant WHOLESALER_ROLE = keccak256("WHOLESALER_ROLE");
     bytes32 public constant RETAILER_ROLE = keccak256("RETAILER_ROLE");
+    bytes32 public constant CONSUMER_ROLE = keccak256("CONSUMER_ROLE");
     bytes32 public constant GOVERNMENT_ROLE = keccak256("GOVERNMENT_ROLE");
 
     // Batch status enumeration
@@ -67,7 +68,7 @@ contract SupplyChain is AccessControl, ReentrancyGuard {
     
     // Pricing information
     mapping(uint256 => uint256) public batchPrices; // batchId => price in wei
-    mapping(uint256 => uint256) public fairPriceRange; // produceType hash => max fair price
+    mapping(bytes32 => uint256) public fairPriceRange; // produceType hash => max fair price
     
     // Events
     event BatchCreated(
@@ -270,6 +271,50 @@ contract SupplyChain is AccessControl, ReentrancyGuard {
      */
     function getTotalBatches() external view returns (uint256) {
         return _batchCounter.current();
+    }
+
+    /**
+     * @dev Get complete product journey for consumers
+     * @param _batchId Batch ID
+     * @return batchInfo Complete batch information
+     * @return events All supply chain events
+     * @return priceInfo Pricing information
+     */
+    function getProductJourney(uint256 _batchId) 
+        external 
+        view 
+        validBatchId(_batchId) 
+        returns (
+            Batch memory batchInfo,
+            SupplyChainEvent[] memory events,
+            uint256 currentPrice
+        ) 
+    {
+        batchInfo = batches[_batchId];
+        events = batchEvents[_batchId];
+        currentPrice = batchPrices[_batchId];
+    }
+
+    /**
+     * @dev Get batch by QR code hash (for consumer scanning)
+     * @param _qrHash QR code hash
+     * @return batchInfo Batch information
+     * @return events All events
+     */
+    function getBatchByQRHash(string memory _qrHash) 
+        external 
+        view 
+        returns (
+            Batch memory batchInfo,
+            SupplyChainEvent[] memory events
+        ) 
+    {
+        uint256 batchId = batchIdByHash[_qrHash];
+        require(batchId > 0, "Batch not found for QR hash");
+        require(batches[batchId].isActive, "Batch is not active");
+        
+        batchInfo = batches[batchId];
+        events = batchEvents[batchId];
     }
 
     /**

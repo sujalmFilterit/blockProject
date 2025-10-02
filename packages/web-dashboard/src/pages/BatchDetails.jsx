@@ -6,59 +6,60 @@ const BatchDetails = () => {
   const { id } = useParams()
   const [batch, setBatch] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [qrLoading, setQrLoading] = useState(false)
+  const [qrCode, setQrCode] = useState(null)
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      const mockBatch = {
-        id: parseInt(id),
-        batchId: 'BCH001',
-        produceType: 'Tomatoes',
-        quantity: 1000,
-        status: 'IN_TRANSIT',
-        harvestDate: '2024-01-15',
-        location: 'Transport Hub, California',
-        qualityGrade: 'A',
-        farmer: 'John Doe',
-        pricing: {
-          farmGatePrice: 2.50,
-          wholesalePrice: 3.20,
-          retailPrice: 4.50,
-          currency: 'USD'
-        },
-        events: [
-          {
-            id: 1,
-            type: 'REGISTERED',
-            description: 'Batch registered by farmer',
-            timestamp: '2024-01-15T10:00:00Z',
-            location: 'Farm A, California',
-            actor: 'John Doe'
-          },
-          {
-            id: 2,
-            type: 'IN_TRANSIT',
-            description: 'Batch picked up for transport',
-            timestamp: '2024-01-16T08:00:00Z',
-            location: 'Transport Hub, California',
-            actor: 'Transport Co.'
-          }
-        ],
-        qualityChecks: [
-          {
-            id: 1,
-            type: 'visual',
-            passed: true,
-            score: 95,
-            timestamp: '2024-01-15T10:30:00Z',
-            performedBy: 'Quality Inspector'
-          }
-        ]
+    const fetchBatch = async () => {
+      try {
+        const response = await fetch(`http://localhost:3000/api/batches/${id}`)
+        const data = await response.json()
+        
+        if (data.success) {
+          setBatch(data.data)
+        } else {
+          console.error('Failed to fetch batch:', data.message)
+        }
+      } catch (error) {
+        console.error('Error fetching batch:', error)
+      } finally {
+        setLoading(false)
       }
-      setBatch(mockBatch)
-      setLoading(false)
-    }, 1000)
+    }
+
+    fetchBatch()
   }, [id])
+
+  // Mock events and quality checks for now (will be replaced with real API calls)
+  const mockEvents = [
+    {
+      id: 1,
+      type: 'REGISTERED',
+      description: 'Batch registered by farmer',
+      timestamp: '2024-01-15T10:00:00Z',
+      location: 'Farm A, California',
+      actor: 'John Doe'
+    },
+    {
+      id: 2,
+      type: 'IN_TRANSIT',
+      description: 'Batch picked up for transport',
+      timestamp: '2024-01-16T08:00:00Z',
+      location: 'Transport Hub, California',
+      actor: 'Transport Co.'
+    }
+  ]
+
+  const mockQualityChecks = [
+    {
+      id: 1,
+      type: 'visual',
+      passed: true,
+      score: 95,
+      timestamp: '2024-01-15T10:30:00Z',
+      performedBy: 'Quality Inspector'
+    }
+  ]
 
   const getStatusBadge = (status) => {
     const statusClasses = {
@@ -85,6 +86,41 @@ const BatchDetails = () => {
         return <CheckCircle className="h-4 w-4" />
       default:
         return <AlertCircle className="h-4 w-4" />
+    }
+  }
+
+  const generateQRCode = async () => {
+    if (!batch) return
+    
+    setQrLoading(true)
+    try {
+      const response = await fetch('http://localhost:3000/api/qr/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          batchData: {
+            batchId: batch.batchId,
+            produceType: batch.produceType,
+            farmer: batch.farmer,
+            harvestDate: batch.harvestDate,
+            qualityGrade: batch.qualityGrade
+          }
+        })
+      })
+      
+      const result = await response.json()
+      
+      if (result.success) {
+        setQrCode(result.data)
+      } else {
+        console.error('Failed to generate QR code:', result.message)
+      }
+    } catch (error) {
+      console.error('QR generation error:', error)
+    } finally {
+      setQrLoading(false)
     }
   }
 
@@ -283,6 +319,23 @@ const BatchDetails = () => {
             </div>
           </div>
 
+          {/* QR Code Display */}
+          {qrCode && (
+            <div className="card">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">QR Code</h3>
+              <div className="text-center">
+                <img 
+                  src={qrCode.qrCodeDataURL} 
+                  alt="Batch QR Code" 
+                  className="mx-auto mb-4 border rounded-lg"
+                  style={{ maxWidth: '200px' }}
+                />
+                <p className="text-sm text-gray-600 mb-2">Scan this QR code to view batch information</p>
+                <p className="text-xs text-gray-500">Batch ID: {qrCode.batchId}</p>
+              </div>
+            </div>
+          )}
+
           {/* Actions */}
           <div className="card">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
@@ -290,8 +343,12 @@ const BatchDetails = () => {
               <button className="w-full btn-primary">
                 Update Status
               </button>
-              <button className="w-full btn-outline">
-                Generate QR Code
+              <button 
+                onClick={generateQRCode}
+                className="w-full btn-outline"
+                disabled={qrLoading}
+              >
+                {qrLoading ? 'Generating...' : 'Generate QR Code'}
               </button>
               <button className="w-full btn-outline">
                 Export Data
